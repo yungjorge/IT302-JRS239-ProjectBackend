@@ -1,16 +1,20 @@
 /**
- * Jorge Sanchez | UCID: jrs239 | IT-302 | Section: 451
+ * Name: Jorge Sanchez | UCID: jrs239 | Date: December 5, 2026
+ * Course: IT302 Advanced Internet Applications | Section: 451
+ * Assignment: Phase 5 C.U.D. Node.js Data using React.js Assignment
  * Email: jrs239@njit.edu
- * Assignment: Phases 2 and 3 MongoDB
  */
 import { ObjectId } from "mongodb";
+import CommentsDAO from "./commentsDAO.js";
 
 let organizationsCollection;
 
 export default class OrganizationsDAO {
   static async getOrganization(id) {
     if (!organizationsCollection) throw new Error("Organizations DAO has not been initialized");
-    return organizationsCollection.findOne({ _id: new ObjectId(id) });
+    const organization = await organizationsCollection.findOne({ _id: new ObjectId(id) });
+    if (!organization) return null;
+    return { ...organization, comments: await CommentsDAO.collection().find({ organizationId: organization.id }).sort({ LastModified: -1, _id: -1 }).toArray() };
   }
 
   static async organizationExists(organizationId) {
